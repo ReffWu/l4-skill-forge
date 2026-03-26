@@ -38,7 +38,7 @@ metadata:
 4. 给出失败处理路径（网络失败、空数据、权限不足、工具异常）。
 5. 每次交付必须包含“验收标准”和“评估样例”。
 
-## 执行流程（固定 8 步）
+## 执行流程（固定 9 步）
 
 ### 第1步：任务分型
 先将用户需求归类为以下之一：
@@ -79,17 +79,30 @@ metadata:
 - 高影响动作审批
 - 秘钥与隐私数据处理
 
-### 第6步：评估与打分
+### 第6步：行为合规验证（约束类 skill 必做）
+
+**铁律：约束类 skill 必须先看 agent 违规，再写 skill。没有基线测试，没有发布资格。**
+
+判断是否为约束类：
+- 约束类（纪律/流程/门控）→ 必须走 [references/behavioral-testing.md](references/behavioral-testing.md)
+- 工具类（调用/格式/生成）→ 跳过此步，直接进第7步
+
+约束类执行顺序：
+1. **RED**：在无 skill 情况下运行压力场景，逐字记录违规借口
+2. **GREEN**：针对观察到的违规行为写 skill，再次测试验证合规
+3. **REFACTOR**：发现新借口 → 加入理由化表格 → 重测
+
+### 第7步：评估与打分
 使用 [assets/evals/eval-cases.md](assets/evals/eval-cases.md) 做至少 10 个测试用例；可选运行：
 - `node scripts/score-skill.js <skill-dir>`
 
-### 第7步：交付包整理
+### 第8步：交付包整理
 交付时必须包含：
 - 设计说明（为何这样拆）
 - 使用方式（自动触发/手动触发）
 - 已知限制与下一步优化路线
 
-### 第8步：迭代策略
+### 第9步：迭代策略
 记录 v1→v2 的升级点，至少覆盖：
 - 准确率提升
 - 成本/延迟变化
@@ -111,6 +124,8 @@ metadata:
 - 首次练习模板：[assets/templates/first-skill-exercise.md](assets/templates/first-skill-exercise.md)
 - 发布检查：[assets/checklists/release-checklist.md](assets/checklists/release-checklist.md)
 - 评估用例：[assets/evals/eval-cases.md](assets/evals/eval-cases.md)
+- 行为合规验证：[references/behavioral-testing.md](references/behavioral-testing.md)
+- CSO 指南：[references/cso-guide.md](references/cso-guide.md)
 - 快速打分脚本：`scripts/score-skill.js`
 
 如果用户只说“做一个skill”，默认按 L4 最小实现交付，不降级到一次性 prompt。
